@@ -5,11 +5,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#e00000">
+
 <link rel="icon" type="image/png" href="favicon-fruna.png">
+
 <title>Fruna Valdivia | Catálogo de helados</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -48,6 +52,16 @@ canvas {
   width: 100%;
   height: auto;
   box-shadow: 0 4px 15px #0002;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+canvas:fullscreen {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: black;
+  box-shadow: none;
 }
 
 button {
@@ -60,13 +74,11 @@ button {
   border-radius: 9px;
   font-weight: bold;
   cursor: pointer;
+  font-size: 15px;
 }
 
-canvas:fullscreen {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: black;
+button:active {
+  background: #b90000;
 }
 
 footer {
@@ -85,15 +97,17 @@ footer {
 </header>
 
 <main>
+
   <p style="font-size:12px;color:#666">
     Toca el cartel para verlo en pantalla completa
   </p>
 
   <canvas id="catalogo"></canvas>
 
-  <button onclick="pantallaCompleta()">
+  <button id="botonPantallaCompleta">
     Ver en pantalla completa
   </button>
+
 </main>
 
 <footer>
@@ -111,6 +125,8 @@ footer {
 const cartel = new Image();
 const canvas = document.getElementById("catalogo");
 const ctx = canvas.getContext("2d");
+
+const boton = document.getElementById("botonPantallaCompleta");
 
 // ========================================
 // COORDENADAS DE LAS ETIQUETAS
@@ -166,15 +182,18 @@ const desplazamientoGeneralX = 0;
 const desplazamientoGeneralY = -1;
 
 // ========================================
-// CARGAR IMAGEN
+// CARGAR IMAGEN ORIGINAL
 // ========================================
 
 cartel.src = "cartel-helados-fruna.webp";
 
 cartel.onload = function() {
+
   canvas.width = cartel.naturalWidth;
   canvas.height = cartel.naturalHeight;
+
   dibujarCatalogo();
+
 };
 
 // ========================================
@@ -184,6 +203,7 @@ cartel.onload = function() {
 function dibujarCatalogo() {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+
   ctx.drawImage(cartel, 0, 0);
 
   const precios = window.PRECIOS_FRUNA || [];
@@ -193,6 +213,7 @@ function dibujarCatalogo() {
     if (precios[i] === undefined) return;
 
     const [xOriginal, yOriginal, w, h, tipo] = e;
+
     const esRoja = tipo === "red";
 
     const x = xOriginal + desplazamientoGeneralX;
@@ -209,7 +230,6 @@ function dibujarCatalogo() {
 
     ctx.fillStyle = esRoja ? "#e60018" : "#040404";
 
-    // Tapa el precio antiguo completamente
     ctx.fillRect(
       cuadroX,
       cuadroY,
@@ -236,8 +256,11 @@ function dibujarCatalogo() {
       ctx.measureText(precio).width > anchoDisponible &&
       tamano > 17
     ) {
+
       tamano--;
+
       ctx.font = `bold ${tamano}px Arial`;
+
     }
 
     ctx.fillStyle = "#ffffff";
@@ -256,28 +279,52 @@ function dibujarCatalogo() {
 // PANTALLA COMPLETA
 // ========================================
 
-function pantallaCompleta() {
+async function pantallaCompleta() {
 
-  if (!document.fullscreenElement) {
-    canvas.requestFullscreen?.();
-  } else {
-    document.exitFullscreen?.();
+  try {
+
+    if (!document.fullscreenElement) {
+
+      await canvas.requestFullscreen();
+
+    } else {
+
+      await document.exitFullscreen();
+
+    }
+
+  } catch (error) {
+
+    console.log(
+      "No se pudo activar pantalla completa:",
+      error
+    );
+
   }
 
 }
 
 // ========================================
-// ERRORES
+// EVENTOS
+// ========================================
+
+// Tocar directamente el cartel
+canvas.addEventListener("click", pantallaCompleta);
+
+// Presionar el botón
+boton.addEventListener("click", pantallaCompleta);
+
+// ========================================
+// CONTROL DE ERRORES
 // ========================================
 
 cartel.onerror = function() {
+
   alert("No se pudo cargar el cartel original.");
+
 };
 
 </script>
-
-</body>
-</html>
 
 </body>
 </html>

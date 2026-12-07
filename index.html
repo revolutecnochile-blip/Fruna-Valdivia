@@ -113,60 +113,64 @@ const ctx = canvas.getContext("2d");
 
 // ========================================
 // COORDENADAS DE LAS ETIQUETAS
-// Formato: X, Y, ancho, alto, tipo
+//
+// Formato:
+// [X, Y, ancho, alto, tipo, ajusteX, ajusteY]
+//
+// Los últimos dos valores son opcionales.
+// ajusteX: positivo = derecha
+// ajusteY: positivo = abajo
 // ========================================
 
 const etiquetas = [
 
   // 1 al 3
-  [318, 27, 121, 85],
-  [690, 28, 120, 82],
-  [861, 28, 123, 81],
+  [318, 27, 121, 85, "normal", 0, 0],
+  [690, 28, 120, 82, "normal", 0, 0],
+  [861, 28, 123, 81, "normal", 0, 0],
 
   // 4 al 7
-  [402, 248, 117, 78],
-  [599, 246, 117, 79],
-  [64, 304, 116, 78],
-  [927, 297, 116, 78],
+  [402, 248, 117, 78, "normal", 0, 0],
+  [599, 246, 117, 79, "normal", 0, 0],
+  [64, 304, 116, 78, "normal", 0, 0],
+  [927, 297, 116, 78, "normal", 0, 0],
 
   // 8 al 12
-  [45, 536, 116, 78],
-  [176, 559, 114, 76],
-  [305, 508, 114, 79],
-  [682, 506, 114, 77],
-  [901, 537, 119, 76],
+  [45, 536, 116, 78, "normal", 0, 0],
+  [176, 559, 114, 76, "normal", 0, 0],
+  [305, 508, 114, 79, "normal", 0, 0],
+  [682, 506, 114, 77, "normal", 0, 0],
+  [901, 537, 119, 76, "normal", 0, 0],
 
   // 13 al 17
-  [503, 739, 119, 76],
-  [736, 734, 115, 78],
-  [100, 824, 116, 78],
-  [307, 781, 117, 75],
-  [939, 780, 115, 76],
+  [503, 739, 119, 76, "normal", 0, 0],
+  [736, 734, 115, 78, "normal", 0, 0],
+  [100, 824, 116, 78, "normal", 0, 0],
+  [307, 781, 117, 75, "normal", 0, 0],
+  [939, 780, 115, 76, "normal", 0, 0],
 
   // 18 al 22
-  [638, 931, 120, 81],
-  [62, 1096, 119, 79],
-  [405, 987, 116, 75],
-  [814, 1033, 119, 77],
-  [486, 1159, 118, 79],
+  [638, 931, 120, 81, "normal", 0, 0],
+  [62, 1096, 119, 79, "normal", 0, 0],
+  [405, 987, 116, 75, "normal", 0, 0],
+  [814, 1033, 119, 77, "normal", 0, 0],
+  [486, 1159, 118, 79, "normal", 0, 0],
 
   // 23: etiqueta roja
-  [610, 1215, 134, 95, "red"],
+  [610, 1215, 134, 95, "red", 0, 0],
 
   // 24
-  [928, 1184, 122, 78]
+  [928, 1184, 122, 78, "normal", 0, 0]
 
 ];
 
 // ========================================
 // AJUSTES GENERALES
+// Mueven todas las etiquetas.
 // ========================================
 
-// Cambia estos valores para mover TODAS
-// las etiquetas al mismo tiempo.
-
 const desplazamientoGeneralX = 0;
-const desplazamientoGeneralY = -20;
+const desplazamientoGeneralY = 0;
 
 // ========================================
 // CARGAR IMAGEN ORIGINAL
@@ -196,19 +200,26 @@ function dibujarCatalogo() {
 
     if (precios[i] === undefined) return;
 
-    const [xOriginal, yOriginal, w, h, tipo] = e;
+    const [
+      xOriginal,
+      yOriginal,
+      w,
+      h,
+      tipo,
+      ajusteX = 0,
+      ajusteY = 0
+    ] = e;
 
     const esRoja = tipo === "red";
 
-    // POSICIÓN COMPLETA DE LA ETIQUETA
-    // El cuadro y el precio utilizan estas
-    // mismas coordenadas.
+    // POSICIÓN FINAL
+    // Combina ajuste general e individual.
 
-    const x = xOriginal + desplazamientoGeneralX;
-    const y = yOriginal + desplazamientoGeneralY;
+    const x = xOriginal + desplazamientoGeneralX + ajusteX;
+    const y = yOriginal + desplazamientoGeneralY + ajusteY;
 
     // ==================================
-    // DIBUJAR CUADRO NEGRO O ROJO
+    // CUADRO NEGRO O ROJO
     // ==================================
 
     const cuadroX = x + 8;
@@ -226,7 +237,7 @@ function dibujarCatalogo() {
     );
 
     // ==================================
-    // DIBUJAR PRECIO
+    // PRECIO
     // ==================================
 
     const precio = "$" +

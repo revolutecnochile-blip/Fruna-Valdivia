@@ -105,25 +105,17 @@ footer {
 
 <script>
 
-// ========================================
-// CONFIGURACIÓN
-// ========================================
-
 const cartel = new Image();
 const canvas = document.getElementById("catalogo");
 const ctx = canvas.getContext("2d");
 
-// ========================================
-// COORDENADAS EXACTAS DE LAS ETIQUETAS
-// Formato: X izquierda, Y superior,
-// ancho, alto.
-// Imagen original: 1084 x 1451 px.
-// ========================================
+// COORDENADAS DE LAS ETIQUETAS
+// Formato: X, Y, ancho, alto
 
 const etiquetas = [
 
   // 1 al 3
-  [335, 29, 121, 85],
+  [318, 27, 121, 85],
   [690, 28, 120, 82],
   [861, 28, 123, 81],
 
@@ -162,9 +154,7 @@ const etiquetas = [
 
 ];
 
-// ========================================
 // CARGAR IMAGEN ORIGINAL
-// ========================================
 
 cartel.src = "cartel-helados-fruna.webp";
 
@@ -177,9 +167,7 @@ cartel.onload = function() {
 
 };
 
-// ========================================
 // DIBUJAR PRECIOS
-// ========================================
 
 function dibujarCatalogo() {
 
@@ -190,7 +178,6 @@ function dibujarCatalogo() {
     canvas.height
   );
 
-  // Cartel original sin alterar.
   ctx.drawImage(
     cartel,
     0,
@@ -207,9 +194,7 @@ function dibujarCatalogo() {
 
     const esRoja = tipo === "red";
 
-    // ==================================
     // CUBRIR PRECIO ORIGINAL
-    // ==================================
 
     ctx.fillStyle = esRoja
       ? "#e60018"
@@ -217,7 +202,6 @@ function dibujarCatalogo() {
 
     if (esRoja) {
 
-      // Solo la franja roja superior.
       ctx.fillRect(
         x + 8,
         y + 8,
@@ -227,8 +211,6 @@ function dibujarCatalogo() {
 
     } else {
 
-      // Solo la primera línea de la etiqueta.
-      // Conserva bordes y cantidades inferiores.
       ctx.fillRect(
         x + 8,
         y + 7,
@@ -238,9 +220,7 @@ function dibujarCatalogo() {
 
     }
 
-    // ==================================
     // PRECIO ACTUALIZADO
-    // ==================================
 
     const precio = "$" +
       Number(precios[i]).toLocaleString("es-CL");
@@ -276,9 +256,7 @@ function dibujarCatalogo() {
 
 }
 
-// ========================================
 // PANTALLA COMPLETA
-// ========================================
 
 function pantallaCompleta() {
 
@@ -294,9 +272,7 @@ function pantallaCompleta() {
 
 }
 
-// ========================================
 // CONTROL DE ERRORES
-// ========================================
 
 cartel.onerror = function() {
 

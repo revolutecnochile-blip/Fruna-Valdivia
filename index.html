@@ -42,17 +42,11 @@ main {
   padding: 14px;
 }
 
-.instruccion {
-  font-size: 12px;
-  color: #666;
-}
-
 canvas {
   display: block;
   width: 100%;
   height: auto;
   box-shadow: 0 4px 15px #0002;
-  cursor: zoom-in;
 }
 
 button {
@@ -75,7 +69,7 @@ canvas:fullscreen {
 }
 
 footer {
-  padding: 12px 15px 25px;
+  padding: 15px;
   color: #888;
   font-size: 11px;
 }
@@ -90,7 +84,7 @@ footer {
 </header>
 
 <main>
-  <p class="instruccion">
+  <p style="font-size:12px;color:#666">
     Toca el cartel para verlo en pantalla completa
   </p>
 
@@ -108,53 +102,52 @@ footer {
 <script src="precios.js"></script>
 
 <script>
-
 const cartel = new Image();
 const canvas = document.getElementById("catalogo");
 const ctx = canvas.getContext("2d");
 
-// Coordenadas del cartel original 1084 x 1451.
-// Formato: centro X, parte superior Y, ancho.
+// Coordenadas reales de las etiquetas:
+// x, y, ancho, alto.
+// Medidas tomadas sobre el cartel original.
 
 const etiquetas = [
-  [369,22,130],
-  [731,21,130],
-  [900,22,132],
+  [317,28,122,85],
+  [690,28,120,82],
+  [861,27,123,83],
 
-  [448,236,127],
-  [642,235,127],
+  [402,248,117,79],
+  [598,246,118,79],
 
-  [119,289,124],
-  [959,284,124],
+  [64,304,116,78],
+  [926,297,117,78],
 
-  [101,518,126],
-  [227,538,127],
-  [354,489,126],
-  [720,488,125],
-  [935,518,129],
+  [45,536,116,78],
+  [176,559,115,76],
+  [305,508,114,79],
+  [681,506,116,77],
+  [901,537,119,76],
 
-  [548,715,129],
-  [774,716,128],
+  [503,738,120,78],
+  [735,734,117,78],
 
-  [155,798,128],
-  [357,755,128],
-  [971,754,126],
+  [100,824,116,78],
+  [307,781,117,76],
+  [939,780,115,76],
 
-  [679,899,131],
+  [638,931,120,81],
 
-  [119,1061,130],
-  [452,957,128],
-  [852,1001,130],
+  [62,1095,119,80],
+  [405,987,116,75],
+  [814,1033,120,77],
 
-  [531,1125,129],
+  [486,1159,118,79],
 
-  [660,1184,134],
+  [615,1219,124,39,"#e60018"],
 
-  [965,1148,130]
+  [927,1184,123,79]
 ];
 
-// Cargar cartel original.
-
+// Imagen original.
 cartel.src = "cartel-helados-fruna.webp";
 
 cartel.onload = function() {
@@ -163,13 +156,11 @@ cartel.onload = function() {
   dibujarCatalogo();
 };
 
-// Dibujar cartel y precios.
-
 function dibujarCatalogo() {
 
   ctx.clearRect(0,0,canvas.width,canvas.height);
 
-  // Mantener imagen original.
+  // Dibujar el cartel original.
   ctx.drawImage(cartel,0,0);
 
   const precios = window.PRECIOS_FRUNA || [];
@@ -178,79 +169,69 @@ function dibujarCatalogo() {
 
     if (precios[i] === undefined) return;
 
-    const [x,y,w] = e;
+    const [x,y,w,h,color] = e;
 
-    // =================================
-    // REEMPLAZO SOLO DE LA PRIMERA LÍNEA
-    // =================================
+    // La etiqueta roja tiene una franja de precio distinta.
+    const esRoja = Boolean(color);
 
-    const anchoInterior = w - 20;
+    const fondo = color || "#050505";
 
-    // Zona negra: no tocar cantidades inferiores.
-    ctx.fillStyle = "#050505";
+    // Cubrir solamente la zona del precio principal.
+    // No modificar las cantidades ni el precio unitario.
+    const margenX = esRoja ? 5 : 8;
+    const margenY = esRoja ? 1 : 7;
+    const alto = esRoja ? 36 : 32;
+
+    ctx.fillStyle = fondo;
 
     ctx.fillRect(
-      x - anchoInterior / 2,
-      y + 18,
-      anchoInterior,
-      37
+      x + margenX,
+      y + margenY,
+      w - margenX * 2,
+      alto
     );
 
-    // Precio actualizado.
+    // Formato chileno.
     const precio = "$" +
       Number(precios[i]).toLocaleString("es-CL");
 
-    // Ajuste de tamaño automático.
-    let tamano = 25;
+    // Ajustar tipografía al ancho disponible.
+    let tamano = esRoja ? 29 : 29;
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `bold ${tamano}px Arial`;
 
     while (
-      ctx.measureText(precio).width > anchoInterior - 8 &&
+      ctx.measureText(precio).width > w - 20 &&
       tamano > 17
     ) {
       tamano--;
       ctx.font = `bold ${tamano}px Arial`;
     }
 
-    // Centrar el precio en la primera línea.
     ctx.fillStyle = "#ffffff";
 
     ctx.fillText(
       precio,
-      x,
-      y + 36
+      x + w / 2,
+      esRoja ? y + 20 : y + 23
     );
 
   });
-
 }
 
-// Pantalla completa.
-
 function pantallaCompleta() {
-
   if (!document.fullscreenElement) {
     canvas.requestFullscreen?.();
   } else {
     document.exitFullscreen?.();
   }
-
 }
 
-// Error de carga.
-
 cartel.onerror = function() {
-
-  document.querySelector("main").insertAdjacentHTML(
-    "beforeend",
-    '<p style="color:red">No se pudo cargar el cartel original.</p>'
-  );
-
+  alert("No se pudo cargar la imagen original del cartel.");
 };
-
 </script>
 
 </body>

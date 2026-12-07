@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e00000">
+<title>Fruna Valdivia | Helados</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f3f5;
+  text-align: center;
+}
+
+header {
+  background: linear-gradient(90deg,#ff1010,#c90000);
+  color: white;
+  padding: 15px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 900;
+  font-style: italic;
+}
+
+header p {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+
+main {
+  width: 100%;
+  max-width: 540px;
+  margin: auto;
+  padding: 14px;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: zoom-in;
+  box-shadow: 0 4px 15px #0002;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  background: #e00000;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+canvas:fullscreen {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: black;
+}
+
+footer {
+  padding: 12px;
+  font-size: 11px;
+  color: #888;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Fruna Valdivia</h1>
+  <p>Catálogo digital de helados</p>
+</header>
+
+<main>
+  <p style="font-size:12px;color:#666">
+    Toca el cartel para verlo en pantalla completa
+  </p>
+
+  <canvas id="catalogo"></canvas>
+
+  <button onclick="pantallaCompleta()">
+    Ver en pantalla completa
+  </button>
+</main>
+
+<footer>
+  Fruna Valdivia · Catálogo de helados
+</footer>
+
+<script src="precios.js"></script>
+
+<script>
+const cartel = new Image();
+const canvas = document.getElementById("catalogo");
+const ctx = canvas.getContext("2d");
+
+const posiciones = [
+  [34.94,2.92], [69.13,2.92], [85.23,2.92],
+  [42.33,17.15], [60.80,17.29],
+  [11.08,21.25], [91.00,21.25],
+  [9.38,37.01], [21.59,38.54],
+  [33.14,35.14], [68.28,35.35], [88.64,37.78],
+  [52.08,50.69], [73.39,50.97],
+  [14.58,56.67], [33.52,55.76],
+  [92.33,53.75], [63.73,63.96],
+  [11.36,75.00], [44.13,67.71],
+  [80.97,70.90], [49.05,79.31],
+  [62.03,83.47], [91.95,81.53]
+];
+
+cartel.src = "cartel-helados-fruna.webp";
+
+cartel.onload = function() {
+  canvas.width = cartel.naturalWidth;
+  canvas.height = cartel.naturalHeight;
+  dibujar();
+};
+
+function dibujar() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(cartel, 0, 0);
+
+  const precios = window.PRECIOS_FRUNA || [];
+
+  posiciones.forEach((pos, i) => {
+    if (precios[i] === undefined) return;
+
+    const x = pos[0] / 100 * canvas.width;
+    const y = pos[1] / 100 * canvas.height;
+
+    const escala = canvas.width / 1056;
+    const ancho = 108 * escala;
+    const alto = 40 * escala;
+
+    ctx.fillStyle = "#080808";
+    ctx.fillRect(x - ancho / 2, y - alto / 2, ancho, alto);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `bold ${32 * escala}px Arial`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(
+      "$" + Number(precios[i]).toLocaleString("es-CL"),
+      x, y,
+      ancho - 4 * escala
+    );
+  });
+}
+
+function pantallaCompleta() {
+  if (!document.fullscreenElement) {
+    canvas.requestFullscreen?.();
+  } else {
+    document.exitFullscreen?.();
+  }
+}
+
+cartel.onerror = () => {
+  document.querySelector("main").insertAdjacentHTML(
+    "beforeend",
+    '<p style="color:red">No se encontró el cartel. Revisa el nombre del archivo.</p>'
+  );
+};
+</script>
+
+</body>
+</html>

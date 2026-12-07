@@ -108,32 +108,34 @@ const ctx = canvas.getContext("2d");
 
 // Posiciones medidas sobre el cartel original.
 // Formato: centro X, borde superior Y, ancho, color.
+
 const etiquetas = [
-  [369, 22, 132],
-  [731, 21, 129],
-  [900, 21, 130],
-  [449, 237, 126],
-  [642, 236, 128],
-  [119, 290, 122],
-  [960, 284, 122],
-  [101, 518, 124],
-  [229, 539, 127],
-  [354, 490, 126],
-  [720, 489, 126],
-  [936, 519, 127],
-  [548, 716, 129],
-  [771, 716, 126],
-  [156, 798, 128],
-  [357, 787, 126],
-  [971, 755, 126],
-  [679, 898, 130],
-  [120, 1060, 129],
-  [451, 956, 127],
-  [853, 1001, 128],
-  [532, 1124, 127],
-  [661, 1185, 132, "#e60018"],
-  [963, 1146, 130]
+  [319,28,119,85],
+  [690,28,120,81],
+  [862,29,120,79],
+  [403,248,115,77],
+  [600,247,115,77],
+  [66,304,114,76],
+  [928,298,115,77],
+  [47,537,112,76],
+  [178,560,111,73],
+  [307,509,112,76],
+  [683,507,112,74],
+  [902,538,117,74],
+  [504,739,117,76],
+  [737,736,113,75],
+  [101,824,114,77],
+  [308,782,114,73],
+  [940,782,112,74],
+  [640,932,118,79],
+  [63,1097,116,76],
+  [406,988,113,72],
+  [816,1034,116,75],
+  [486,1160,117,76],
+  [610,1217,138,96,"#e60018"],
+  [929,1185,121,76]
 ];
+
 
 cartel.src = "cartel-helados-fruna.webp";
 
@@ -143,46 +145,40 @@ cartel.onload = function() {
   dibujar();
 };
 
+
 function dibujar() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(cartel, 0, 0);
 
   const precios = window.PRECIOS_FRUNA || [];
 
-  etiquetas.forEach((etiqueta, i) => {
+  etiquetas.forEach((e, i) => {
     if (precios[i] === undefined) return;
 
-    const [x, top, width, color] = etiqueta;
+    const [x, y, w, h, color] = e;
 
-    // Cubrir únicamente el precio principal.
+    // Cubrir solamente el precio grande.
     ctx.fillStyle = color || "#050505";
-    ctx.fillRect(
-      x - width / 2 + 8,
-      top + 7,
-      width - 16,
-      39
-    );
+    ctx.fillRect(x + 9, y + 8, w - 18, 36);
 
-    // Escribir el precio actualizado.
     const precio = "$" +
       Number(precios[i]).toLocaleString("es-CL");
 
-    let fontSize = 34;
+    let size = 31;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-
-    ctx.font = `bold ${fontSize}px Arial`;
+    ctx.font = `bold ${size}px Arial`;
 
     while (
-      ctx.measureText(precio).width > width - 22 &&
-      fontSize > 22
+      ctx.measureText(precio).width > w - 24 &&
+      size > 20
     ) {
-      fontSize--;
-      ctx.font = `bold ${fontSize}px Arial`;
+      size--;
+      ctx.font = `bold ${size}px Arial`;
     }
 
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(precio, x, top + 27);
+    ctx.fillText(precio, x + w / 2, y + 27);
   });
 }
 

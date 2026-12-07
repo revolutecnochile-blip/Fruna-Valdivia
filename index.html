@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#e00000">
-
 <title>Fruna Valdivia | Catálogo de helados</title>
 
 <style>
@@ -87,7 +86,6 @@ footer {
 </header>
 
 <main>
-
   <p style="font-size:12px;color:#666">
     Toca el cartel para verlo en pantalla completa
   </p>
@@ -97,7 +95,6 @@ footer {
   <button onclick="pantallaCompleta()">
     Ver en pantalla completa
   </button>
-
 </main>
 
 <footer>
@@ -108,82 +105,81 @@ footer {
 
 <script>
 
-// ======================================
+// ========================================
 // CONFIGURACIÓN
-// ======================================
+// ========================================
 
 const cartel = new Image();
-
 const canvas = document.getElementById("catalogo");
-
 const ctx = canvas.getContext("2d");
 
-
-// ======================================
-// POSICIONES DE LAS 24 ETIQUETAS
-// Formato: centro X, posición Y, ancho
-// ======================================
+// ========================================
+// COORDENADAS EXACTAS DE LAS ETIQUETAS
+// Formato: X izquierda, Y superior,
+// ancho, alto.
+// Imagen original: 1084 x 1451 px.
+// ========================================
 
 const etiquetas = [
 
-  [370, 33, 132],
-  [732, 33, 128],
-  [900, 34, 128],
+  // 1 al 3
+  [318, 28, 121, 85],
+  [690, 28, 120, 82],
+  [861, 28, 123, 81],
 
-  [449, 251, 126],
-  [642, 251, 126],
+  // 4 al 7
+  [402, 248, 117, 78],
+  [599, 246, 117, 79],
+  [64, 304, 116, 78],
+  [927, 297, 116, 78],
 
-  [120, 307, 123],
-  [960, 301, 122],
+  // 8 al 12
+  [45, 536, 116, 78],
+  [176, 559, 114, 76],
+  [305, 508, 114, 79],
+  [682, 506, 114, 77],
+  [901, 537, 119, 76],
 
-  [101, 539, 123],
-  [229, 563, 127],
-  [353, 514, 126],
-  [722, 509, 125],
-  [937, 540, 127],
+  // 13 al 17
+  [503, 739, 119, 76],
+  [736, 734, 115, 78],
+  [100, 824, 116, 78],
+  [307, 781, 117, 75],
+  [939, 780, 115, 76],
 
-  [563, 741, 130],
-  [794, 738, 129],
+  // 18 al 22
+  [638, 931, 120, 81],
+  [62, 1096, 119, 79],
+  [405, 987, 116, 75],
+  [814, 1033, 119, 77],
+  [486, 1159, 118, 79],
 
-  [159, 828, 127],
-  [366, 784, 128],
-  [971, 784, 124],
+  // 23: etiqueta roja
+  [610, 1215, 134, 95, "red"],
 
-  [699, 936, 130],
-
-  [122, 1100, 130],
-  [463, 993, 129],
-  [874, 1036, 127],
-
-  [566, 1164, 131],
-
-  [661, 1224, 130, "#e60018"],
-
-  [987, 1188, 127]
+  // 24: última etiqueta negra
+  [928, 1184, 122, 78]
 
 ];
 
-
-// ======================================
-// CARGAR CARTEL ORIGINAL
-// ======================================
+// ========================================
+// CARGAR IMAGEN ORIGINAL
+// ========================================
 
 cartel.src = "cartel-helados-fruna.webp";
 
 cartel.onload = function() {
 
   canvas.width = cartel.naturalWidth;
-
   canvas.height = cartel.naturalHeight;
 
   dibujarCatalogo();
 
 };
 
-
-// ======================================
-// DIBUJAR CATÁLOGO
-// ======================================
+// ========================================
+// DIBUJAR PRECIOS
+// ========================================
 
 function dibujarCatalogo() {
 
@@ -194,13 +190,11 @@ function dibujarCatalogo() {
     canvas.height
   );
 
-  // Imagen original.
+  // Cartel original sin alterar.
   ctx.drawImage(
     cartel,
     0,
-    0,
-    canvas.width,
-    canvas.height
+    0
   );
 
   const precios = window.PRECIOS_FRUNA || [];
@@ -209,32 +203,40 @@ function dibujarCatalogo() {
 
     if (precios[i] === undefined) return;
 
-    const [centroX, inicioY, ancho, color] = e;
+    const [x, y, w, h, tipo] = e;
 
+    const esRoja = tipo === "red";
 
     // ==================================
-    // COBERTURA DEL PRECIO ORIGINAL
+    // CUBRIR PRECIO ORIGINAL
     // ==================================
 
-    const alto = 37;
+    ctx.fillStyle = esRoja
+      ? "#e60018"
+      : "#040404";
 
-    // Mantener el ajuste vertical.
-    const arriba = inicioY - 8;
+    if (esRoja) {
 
-    // Ampliar cobertura sin desplazar el centro.
-    const anchoInterior = ancho + 8;
+      // Solo la franja roja superior.
+      ctx.fillRect(
+        x + 8,
+        y + 8,
+        w - 16,
+        36
+      );
 
-    const izquierda = centroX - anchoInterior / 2;
+    } else {
 
-    ctx.fillStyle = color || "#050505";
+      // Solo la primera línea de la etiqueta.
+      // Conserva bordes y cantidades inferiores.
+      ctx.fillRect(
+        x + 8,
+        y + 7,
+        w - 16,
+        30
+      );
 
-    ctx.fillRect(
-      izquierda,
-      arriba,
-      anchoInterior,
-      alto
-    );
-
+    }
 
     // ==================================
     // PRECIO ACTUALIZADO
@@ -243,18 +245,16 @@ function dibujarCatalogo() {
     const precio = "$" +
       Number(precios[i]).toLocaleString("es-CL");
 
-    let tamano = 29;
+    let tamano = 27;
 
     ctx.textAlign = "center";
-
     ctx.textBaseline = "middle";
-
     ctx.font = `bold ${tamano}px Arial`;
 
+    const anchoDisponible = w - 22;
 
-    // Ajustar tamaño al espacio disponible.
     while (
-      ctx.measureText(precio).width > anchoInterior - 8 &&
+      ctx.measureText(precio).width > anchoDisponible &&
       tamano > 17
     ) {
 
@@ -264,24 +264,21 @@ function dibujarCatalogo() {
 
     }
 
-
-    // Escribir precio centrado.
     ctx.fillStyle = "#ffffff";
 
     ctx.fillText(
       precio,
-      centroX,
-      arriba + alto / 2
+      x + w / 2,
+      esRoja ? y + 26 : y + 22
     );
 
   });
 
 }
 
-
-// ======================================
+// ========================================
 // PANTALLA COMPLETA
-// ======================================
+// ========================================
 
 function pantallaCompleta() {
 
@@ -297,10 +294,9 @@ function pantallaCompleta() {
 
 }
 
-
-// ======================================
+// ========================================
 // CONTROL DE ERRORES
-// ======================================
+// ========================================
 
 cartel.onerror = function() {
 

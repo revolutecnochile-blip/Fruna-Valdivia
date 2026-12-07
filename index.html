@@ -5,10 +5,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#e00000">
-<title>Fruna Valdivia</title>
+
+<title>Fruna Valdivia | Catálogo de helados</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -26,8 +29,8 @@ header {
 header h1 {
   margin: 0;
   font-size: 23px;
-  font-style: italic;
   font-weight: 900;
+  font-style: italic;
 }
 
 header p {
@@ -55,7 +58,7 @@ button {
   margin-top: 12px;
   background: #e00000;
   color: white;
-  border: 0;
+  border: none;
   border-radius: 9px;
   font-weight: bold;
   cursor: pointer;
@@ -84,6 +87,7 @@ footer {
 </header>
 
 <main>
+
   <p style="font-size:12px;color:#666">
     Toca el cartel para verlo en pantalla completa
   </p>
@@ -93,6 +97,7 @@ footer {
   <button onclick="pantallaCompleta()">
     Ver en pantalla completa
   </button>
+
 </main>
 
 <footer>
@@ -102,14 +107,25 @@ footer {
 <script src="precios.js"></script>
 
 <script>
+
+// ======================================
+// CONFIGURACIÓN
+// ======================================
+
 const cartel = new Image();
+
 const canvas = document.getElementById("catalogo");
+
 const ctx = canvas.getContext("2d");
 
-// Coordenadas:
-// [centro X, inicio del texto original Y, ancho]
+
+// ======================================
+// POSICIONES DE LAS 24 ETIQUETAS
+// Formato: centro X, posición Y, ancho
+// ======================================
 
 const etiquetas = [
+
   [370, 33, 132],
   [732, 33, 128],
   [900, 34, 128],
@@ -144,22 +160,41 @@ const etiquetas = [
   [661, 1224, 130, "#e60018"],
 
   [987, 1188, 127]
+
 ];
 
-// Cargar imagen original.
+
+// ======================================
+// CARGAR CARTEL ORIGINAL
+// ======================================
 
 cartel.src = "cartel-helados-fruna.webp";
 
 cartel.onload = function() {
+
   canvas.width = cartel.naturalWidth;
+
   canvas.height = cartel.naturalHeight;
+
   dibujarCatalogo();
+
 };
+
+
+// ======================================
+// DIBUJAR CATÁLOGO
+// ======================================
 
 function dibujarCatalogo() {
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
 
+  // Imagen original.
   ctx.drawImage(
     cartel,
     0,
@@ -176,11 +211,20 @@ function dibujarCatalogo() {
 
     const [centroX, inicioY, ancho, color] = e;
 
-    // Cubrir la primera línea del precio.
+
+    // ==================================
+    // COBERTURA DEL PRECIO ORIGINAL
+    // ==================================
+
     const alto = 37;
-    const arriba = inicioY - 7;
-    const izquierda = centroX - ancho / 2 + 3;
-    const anchoInterior = ancho - 6;
+
+    // Mantener el ajuste vertical.
+    const arriba = inicioY - 8;
+
+    // Ampliar cobertura sin desplazar el centro.
+    const anchoInterior = ancho + 8;
+
+    const izquierda = centroX - anchoInterior / 2;
 
     ctx.fillStyle = color || "#050505";
 
@@ -191,25 +235,37 @@ function dibujarCatalogo() {
       alto
     );
 
-    // Formato de moneda chilena.
+
+    // ==================================
+    // PRECIO ACTUALIZADO
+    // ==================================
+
     const precio = "$" +
       Number(precios[i]).toLocaleString("es-CL");
 
-    // Tamaño automático.
     let tamano = 29;
 
     ctx.textAlign = "center";
+
     ctx.textBaseline = "middle";
+
     ctx.font = `bold ${tamano}px Arial`;
 
+
+    // Ajustar tamaño al espacio disponible.
     while (
       ctx.measureText(precio).width > anchoInterior - 8 &&
       tamano > 17
     ) {
+
       tamano--;
+
       ctx.font = `bold ${tamano}px Arial`;
+
     }
 
+
+    // Escribir precio centrado.
     ctx.fillStyle = "#ffffff";
 
     ctx.fillText(
@@ -219,24 +275,37 @@ function dibujarCatalogo() {
     );
 
   });
+
 }
 
-// Pantalla completa.
+
+// ======================================
+// PANTALLA COMPLETA
+// ======================================
 
 function pantallaCompleta() {
 
   if (!document.fullscreenElement) {
+
     canvas.requestFullscreen?.();
+
   } else {
+
     document.exitFullscreen?.();
+
   }
 
 }
 
-// Error de carga.
+
+// ======================================
+// CONTROL DE ERRORES
+// ======================================
 
 cartel.onerror = function() {
+
   alert("No se pudo cargar el cartel original.");
+
 };
 
 </script>

@@ -113,67 +113,59 @@ const ctx = canvas.getContext("2d");
 
 // ========================================
 // COORDENADAS DE LAS ETIQUETAS
-//
-// Formato:
-// [X, Y, ancho, alto, tipo, ajusteX, ajusteY]
-//
-// Los últimos dos valores son opcionales.
-// ajusteX: positivo = derecha
-// ajusteY: positivo = abajo
 // ========================================
 
 const etiquetas = [
 
   // 1 al 3
-  [318, 27, 121, 85, "normal", 0, 0],
-  [690, 28, 120, 82, "normal", 0, 0],
-  [861, 28, 123, 81, "normal", 0, 0],
+  [318, 27, 121, 85],
+  [690, 28, 120, 82],
+  [861, 28, 123, 81],
 
   // 4 al 7
-  [402, 248, 117, 78, "normal", 0, 0],
-  [599, 246, 117, 79, "normal", 0, 0],
-  [64, 304, 116, 78, "normal", 0, 0],
-  [927, 297, 116, 78, "normal", 0, 0],
+  [402, 248, 117, 78],
+  [599, 246, 117, 79],
+  [64, 304, 116, 78],
+  [927, 297, 116, 78],
 
   // 8 al 12
-  [45, 536, 116, 78, "normal", 0, 0],
-  [176, 559, 114, 76, "normal", 0, 0],
-  [305, 508, 114, 79, "normal", 0, 0],
-  [682, 506, 114, 77, "normal", 0, 0],
-  [901, 537, 119, 76, "normal", 0, 0],
+  [45, 536, 116, 78],
+  [176, 559, 114, 76],
+  [305, 508, 114, 79],
+  [682, 506, 114, 77],
+  [901, 537, 119, 76],
 
   // 13 al 17
-  [503, 739, 119, 76, "normal", 0, 0],
-  [736, 734, 115, 78, "normal", 0, 0],
-  [100, 824, 116, 78, "normal", 0, 0],
-  [307, 781, 117, 75, "normal", 0, 0],
-  [939, 780, 115, 76, "normal", 0, 0],
+  [503, 739, 119, 76],
+  [736, 734, 115, 78],
+  [100, 824, 116, 78],
+  [307, 781, 117, 75],
+  [939, 780, 115, 76],
 
   // 18 al 22
-  [638, 931, 120, 81, "normal", 0, 0],
-  [62, 1096, 119, 79, "normal", 0, 0],
-  [405, 987, 116, 75, "normal", 0, 0],
-  [814, 1033, 119, 77, "normal", 0, 0],
-  [486, 1159, 118, 79, "normal", 0, 0],
+  [638, 931, 120, 81],
+  [62, 1096, 119, 79],
+  [405, 987, 116, 75],
+  [814, 1033, 119, 77],
+  [486, 1159, 118, 79],
 
   // 23: etiqueta roja
-  [610, 1215, 134, 95, "red", 0, 0],
+  [610, 1215, 134, 95, "red"],
 
   // 24
-  [928, 1184, 122, 78, "normal", 0, 0]
+  [928, 1184, 122, 78]
 
 ];
 
 // ========================================
 // AJUSTES GENERALES
-// Mueven todas las etiquetas.
 // ========================================
 
 const desplazamientoGeneralX = 0;
 const desplazamientoGeneralY = -1;
 
 // ========================================
-// CARGAR IMAGEN ORIGINAL
+// CARGAR IMAGEN
 // ========================================
 
 cartel.src = "cartel-helados-fruna.webp";
@@ -185,13 +177,12 @@ cartel.onload = function() {
 };
 
 // ========================================
-// DIBUJAR PRECIOS Y CUADROS
+// DIBUJAR CATÁLOGO
 // ========================================
 
 function dibujarCatalogo() {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-
   ctx.drawImage(cartel, 0, 0);
 
   const precios = window.PRECIOS_FRUNA || [];
@@ -200,35 +191,24 @@ function dibujarCatalogo() {
 
     if (precios[i] === undefined) return;
 
-    const [
-      xOriginal,
-      yOriginal,
-      w,
-      h,
-      tipo,
-      ajusteX = 0,
-      ajusteY = 0
-    ] = e;
-
+    const [xOriginal, yOriginal, w, h, tipo] = e;
     const esRoja = tipo === "red";
 
-    // POSICIÓN FINAL
-    // Combina ajuste general e individual.
-
-    const x = xOriginal + desplazamientoGeneralX + ajusteX;
-    const y = yOriginal + desplazamientoGeneralY + ajusteY;
+    const x = xOriginal + desplazamientoGeneralX;
+    const y = yOriginal + desplazamientoGeneralY;
 
     // ==================================
-    // CUADRO NEGRO O ROJO
+    // CUBRIR PRECIO ORIGINAL
     // ==================================
 
     const cuadroX = x + 8;
-    const cuadroY = y + (esRoja ? 8 : 7);
+    const cuadroY = y + (esRoja ? 7 : 5);
     const cuadroAncho = w - 16;
-    const cuadroAlto = esRoja ? 36 : 30;
+    const cuadroAlto = esRoja ? 38 : 34;
 
     ctx.fillStyle = esRoja ? "#e60018" : "#040404";
 
+    // Tapa el precio antiguo completamente
     ctx.fillRect(
       cuadroX,
       cuadroY,
@@ -237,7 +217,7 @@ function dibujarCatalogo() {
     );
 
     // ==================================
-    // PRECIO
+    // ESCRIBIR PRECIO NUEVO
     // ==================================
 
     const precio = "$" +
@@ -286,7 +266,7 @@ function pantallaCompleta() {
 }
 
 // ========================================
-// CONTROL DE ERRORES
+// ERRORES
 // ========================================
 
 cartel.onerror = function() {
@@ -294,5 +274,9 @@ cartel.onerror = function() {
 };
 
 </script>
+
+</body>
+</html>
+
 </body>
 </html>
